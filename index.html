@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<title>Egeben-bord v3: rullebord der løfter sig selv fra hjulene</title>
+<title>Egeben-bord v4: rullebord der løfter sig selv fra hjulene</title>
 <style>
   html,body{margin:0;height:100%;font-family:-apple-system,Helvetica,sans-serif;background:#eceae6;overflow:hidden}
   #c{position:absolute;top:0;left:0;display:block}
@@ -23,6 +23,9 @@
   #show{position:absolute;top:12px;left:12px;display:none;z-index:2}
   #legend{position:absolute;right:12px;bottom:12px;background:rgba(255,255,255,.9);padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.6}
   .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  #panel{width:230px;max-height:none;padding:8px 12px 10px}
+  #panel h1,#panel h2,#panel .hint,#panel button,#status,#info,#legend,#show,#panel label:has(#Fmin){display:none!important}
+  #panel label{margin-top:4px}
 </style>
 </head>
 <body>
@@ -33,13 +36,13 @@
   <div class="hint">Træk for at dreje, scroll for zoom, højreklik-træk for at flytte.</div>
 
   <h2>Hæve-sænke-stellet</h2>
-  <label>Oppe (ruller) ← → nede (står fast) <span class="val" id="vS"></span></label>
+  <label>Stel <span class="val" id="vS"></span></label>
   <input type="range" id="S" min="0" max="100" step="1" value="0">
   <button id="play">▶ Kør stellet ned</button>
   <div id="status"></div>
 
   <h2>Egebenene</h2>
-  <label>Længde på egebenene <span class="val" id="vL"></span></label>
+  <label>Egeben <span class="val" id="vL"></span></label>
   <input type="range" id="LL" min="35" max="80" step="0.5" value="72">
   <div class="hint">72 cm er et gæt. Mål dine egne ben, og flyt skyderen derhen.</div>
 
@@ -1393,7 +1396,7 @@ function build(){
 
 let panelOpen = true;
 function freeArea(){ // den del af vinduet, panelet ikke dækker
-  const w = innerWidth, h = innerHeight, pw = panelOpen && w > 620 ? 334 : 0;
+  const w = innerWidth, h = innerHeight, pw = 0;
   return {w: w - pw, h, pw};
 }
 function fitDist(radius){ // afstand så en kugle med radius kan ses i det frie område
