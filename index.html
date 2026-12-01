@@ -2,10 +2,10 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<title>Egeben-bord v2: rullebord der løfter sig selv fra hjulene</title>
+<title>Egeben-bord v3: rullebord der løfter sig selv fra hjulene</title>
 <style>
   html,body{margin:0;height:100%;font-family:-apple-system,Helvetica,sans-serif;background:#eceae6;overflow:hidden}
-  #c{position:absolute;inset:0}
+  #c{position:absolute;top:0;left:0;display:block}
   #panel{position:absolute;top:12px;left:12px;width:310px;max-height:calc(100% - 24px);overflow:auto;background:rgba(255,255,255,.95);border-radius:10px;padding:12px 14px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
   h1{font-size:15px;margin:0 0 4px}
   h2{font-size:13px;margin:14px 0 4px;color:#444}
@@ -29,7 +29,7 @@
 <canvas id="c"></canvas>
 <button id="show">▶ Vis panel</button>
 <div id="panel">
-  <h1>Egeben-bord (v2) <button id="hide" style="float:right;margin:0">Skjul ◀</button></h1>
+  <h1>Egeben-bord (v3) <button id="hide" style="float:right;margin:0">Skjul ◀</button></h1>
   <div class="hint">Træk for at dreje, scroll for zoom, højreklik-træk for at flytte.</div>
 
   <h2>Hæve-sænke-stellet</h2>
@@ -1448,11 +1448,15 @@ document.getElementById('vAll').onclick = ()=>setView('all');
 document.getElementById('vLow').onclick = ()=>setView('low');
 document.getElementById('vUnder').onclick = ()=>setView('under');
 document.getElementById('vGlass').onclick = ()=>{ glass=!glass; build(); };
+let lastSize = '';
 function resize(){
-  const w=innerWidth,h=innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
+  // 3D-billedet fylder kun området til højre for panelet
   const a = freeArea();
-  if(a.pw) camera.setViewOffset(w, h, -a.pw/2, 0, w, h); else camera.clearViewOffset();
-  camera.updateProjectionMatrix();
+  canvas.style.left = a.pw + 'px';
+  renderer.setPixelRatio(devicePixelRatio);
+  renderer.setSize(a.w, a.h, true);
+  camera.aspect = a.w / a.h; camera.updateProjectionMatrix();
+  lastSize = innerWidth + 'x' + innerHeight + 'x' + devicePixelRatio;
 }
 addEventListener('resize',()=>{ resize(); setView(view); }); resize();
 document.getElementById('hide').onclick = ()=>togglePanel(false);
@@ -1462,7 +1466,11 @@ if(hs.includes('fast')) document.getElementById('S').value = 100;
 if(hs.includes('kant')) studFlat = false;
 build(); updatePlay();
 setView(hs.includes('low') ? 'low' : hs.includes('under') ? 'under' : 'all');
-(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+(function loop(){
+  requestAnimationFrame(loop);
+  if(lastSize !== innerWidth + 'x' + innerHeight + 'x' + devicePixelRatio){ resize(); setView(view); }
+  controls.update(); renderer.render(scene,camera);
+})();
 </script>
 </body>
 </html>
